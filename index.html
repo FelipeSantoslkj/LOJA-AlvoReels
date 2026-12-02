@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Loja AlvoReels — gestão pessoal de produtos e vendas.">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+
+  <title>Loja AlvoReels</title>
+</head>
+
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <main id="loginView" class="login-shell">
+    <section class="login-card">
+
+      <img
+        class="login-logo"
+        src="assets/logo-alvoreels.webp"
+        alt="AlvoReels"
+      >
+
+      <p class="eyebrow">GESTÃO DA LOJA</p>
+      <h1>Loja AlvoReels</h1>
+
+      <p class="muted login-intro">
+        Entre para abrir seu painel de produtos e vendas.
+      </p>
+
+      <form id="loginForm">
+
+        <label for="loginEmail">E-mail</label>
+        <input
+          id="loginEmail"
+          type="email"
+          autocomplete="username"
+          placeholder="Seu e-mail"
+          required
+        >
+
+        <label for="loginPassword">Chave de acesso</label>
+        <input
+          id="loginPassword"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Sua chave"
+          required
+        >
+
+        <button class="btn btn-primary full" type="submit">
+          Entrar no painel
+        </button>
+
+        <button
+          id="createAccountBtn"
+          class="btn btn-outline full"
+          type="button"
+        >
+          Criar minha conta
+        </button>
+
+        <button
+          id="recoverPasswordBtn"
+          class="btn btn-quiet full"
+          type="button"
+        >
+          Esqueci minha senha
+        </button>
+
+      </form>
+
+      <p id="authMessage" class="message hidden" role="status"></p>
+
+      <a
+        class="external-link"
+        href="https://app.seuarmazemdrop.com.br/login"
+        target="_blank"
+        rel="noopener"
+      >
+        Abrir Seu Armazém Drop ↗
+      </a>
+
+    </section>
+  </main>
+
+
+  <!-- PAINEL PRINCIPAL -->
+  <main id="appView" class="app-shell hidden">
+
+    <header class="topbar">
+
+      <div class="brand-lockup">
+
+        <img
+          src="assets/logo-alvoreels.webp"
+          alt="AlvoReels"
+          class="brand-logo"
+        >
+
+        <div>
+          <span class="eyebrow">PAINEL PESSOAL</span>
+          <h1>Loja AlvoReels</h1>
+        </div>
+
+      </div>
+
+      <div class="top-actions">
+
+        <span id="connectionState" class="status-pill">
+          Preparando dados…
+        </span>
+
+        <button
+          id="installBtn"
+          class="btn btn-outline hidden"
+          type="button"
+        >
+          Instalar app
+        </button>
+
+        <button
+          id="logoutBtn"
+          class="btn btn-quiet"
+          type="button"
+        >
+          Sair
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- VISÃO GERAL -->
+    <section class="welcome-row">
+
+      <div>
+        <p class="eyebrow">VISÃO GERAL</p>
+        <h2>Gestão de produtos</h2>
+
+        <p class="muted">
+          Consulte seus produtos, acompanhe os valores e registre cada venda.
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- FERRAMENTAS -->
+    <section class="dashboard-tools">
+
+      <label for="dashboardMonth">Consultar mês:</label>
+
+      <select
+        id="dashboardMonth"
+        aria-label="Consultar mês"
+      ></select>
+
+      <button
+        id="openReturnsBtn"
+        class="btn btn-outline"
+        type="button"
+      >
+        ↩ Devoluções
+      </button>
+
+      <a
+        class="btn btn-success armazem-btn"
+        href="https://app.seuarmazemdrop.com.br/login"
+        target="_blank"
+        rel="noopener"
+      >
+        Seu Armazém Drop ↗
+      </a>
+
+      <button
+        id="openReportBtn"
+        class="btn btn-primary"
+        type="button"
+      >
+        ▤ Relatório mensal
+      </button>
+
+    </section>
+
+
+    <!-- INDICADORES -->
+    <section class="stats-grid" aria-label="Resumo">
+
+      <article class="stat-card">
+        <span class="stat-label">Produtos carregados</span>
+        <strong id="productCount">—</strong>
+        <small>Na planilha conectada</small>
+      </article>
+
+      <article class="stat-card stat-blue">
+        <span class="stat-label">Unidades vendidas</span>
+        <strong id="salesCount">0</strong>
+        <small id="currentMonthLabel">Mês atual</small>
+      </article>
+
+      <article class="stat-card stat-red">
+        <span class="stat-label">Valor gasto em produtos</span>
+        <strong id="costTotal">R$ 0,00</strong>
+        <small>Custo das unidades vendidas</small>
+      </article>
+
+      <article class="stat-card stat-green">
+        <span class="stat-label">Lucro líquido</span>
+        <strong id="profitTotal">R$ 0,00</strong>
+        <small>Lucro menos taxas marcadas</small>
+      </article>
+
+    </section>
+
+
+    <!-- PRODUTOS -->
+    <section class="products-panel">
+
+      <div class="panel-heading">
+
+        <div>
+          <h3>Produtos</h3>
+
+          <p class="muted">
+            Clique em um produto para ver os detalhes e registrar uma venda.
+          </p>
+        </div>
+
+        <button
+          id="refreshBtn"
+          class="btn btn-outline"
+          type="button"
+        >
+          ↻ Atualizar planilha
+        </button>
+
+      </div>
+
+
+      <div class="search-row">
+
+        <div class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Pesquisar por nome ou SKU…"
+            aria-label="Pesquisar por nome ou SKU"
+          >
+        </div>
+
+        <label class="btn btn-outline import-label">
+
+          Importar CSV
+
+          <input
+            id="csvInput"
+            type="file"
+            accept=".csv,text/csv"
+            hidden
+          >
+
+        </label>
+
+      </div>
+
+
+      <div
+        id="messageBox"
+        class="message hidden"
+        role="status"
+      ></div>
+
+
+      <div id="loadingState" class="loading-state">
+        <span class="spinner"></span>
+        <span>Carregando e organizando produtos…</span>
+      </div>
+
+
+      <div id="emptyState" class="empty-state hidden">
+
+        <strong>Nenhum produto encontrado.</strong>
+
+        <span>
+          Confira a conexão com a planilha ou importe um arquivo CSV.
+        </span>
+
+      </div>
+
+
+      <div id="productGrid" class="product-grid"></div>
+
+      <p class="source-note">
+        Fonte dos produtos: planilha Google já utilizada pelo aplicativo.
+      </p>
+
+    </section>
+
+
+    <footer class="footer">
+      <span>Loja AlvoReels</span>
+      <span>Gestão de produtos e vendas</span>
+    </footer>
+
+  </main>
+
+
+  <!-- DETALHES DO PRODUTO -->
+  <dialog id="productDialog" class="dialog">
+
+    <form method="dialog" class="dialog-card product-dialog-card">
+
+      <button
+        class="dialog-close"
+        aria-label="Fechar"
+        value="close"
+      >
+        ×
+      </button>
+
+      <p class="eyebrow">DETALHES DO PRODUTO</p>
+
+
+      <div class="detail-product-heading">
+
+        <div class="detail-photo-thumb">
+
+          <img
+            id="productPhotoPreview"
+            class="product-photo-preview hidden"
+            alt="Foto do produto"
+          >
+
+          <span id="photoPlaceholder">Sem foto</span>
+
+        </div>
+
+
+        <div class="detail-product-info">
+
+          <h2 id="detailName">Produto</h2>
+          <p id="detailSku" class="sku-line"></p>
+
+        </div>
+
+      </div>
+
+
+      <!-- FOTOS -->
+      <div class="product-photo-area">
+
+        <div class="photo-actions">
+
+          <label class="btn btn-outline photo-upload-label">
+
+            📷 Escolher ou trocar foto
+
+            <input
+              id="productPhotoInput"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
+              hidden
+            >
+
+          </label>
+
+
+          <button
+            id="removeProductPhotoBtn"
+            class="btn btn-danger-outline hidden"
+            type="button"
+          >
+            Remover foto
+          </button>
+
+        </div>
+
+
+        <div
+          id="photoStatus"
+          class="photo-status"
+          aria-live="polite"
+        ></div>
+
+
+        <p class="photo-help">
+          JPG, JPEG, PNG, WEBP, HEIC ou HEIF.
+          Limite de 20 MB.
+          A imagem será otimizada automaticamente.
+        </p>
+
+      </div>
+
+
+      <!-- VALORES -->
+      <div class="detail-grid">
+
+        <div class="field-cost">
+          <span>Custo</span>
+          <strong id="detailCost"></strong>
+        </div>
+
+        <div class="field-percent">
+          <span>Porcentagem</span>
+          <strong id="detailPercent"></strong>
+        </div>
+
+        <div class="field-price">
+          <span>Preço normal</span>
+          <strong id="detailPrice"></strong>
+        </div>
+
+        <div class="field-profit">
+          <span>Lucro normal</span>
+          <strong id="detailProfit"></strong>
+        </div>
+
+        <div class="field-offer-price">
+          <span>Preço OR (Oferta Relâmpago)</span>
+          <strong id="detailOffer"></strong>
+        </div>
+
+        <div class="field-offer-profit">
+          <span>Lucro OR</span>
+          <strong id="detailOfferProfit"></strong>
+        </div>
+
+      </div>
+
+
+      <!-- TAXA -->
+      <label class="fee-choice">
+
+        <input
+          id="discountFeeCheckbox"
+          type="checkbox"
+        >
+
+        <span>
+          Descontar taxa de recarga de
+          <strong>R$ 1,00</strong>
+          nesta venda
+        </span>
+
+      </label>
+
+
+      <!-- VENDAS -->
+      <p class="sale-choice-label">
+        Como foi realizada a venda?
+      </p>
+
+
+      <div class="sale-buttons">
+
+        <button
+          id="soldNormalBtn"
+          class="btn btn-success"
+          type="button"
+        >
+          ✓ Venda Normal +1
+        </button>
+
+        <button
+          id="soldOfferBtn"
+          class="btn btn-outline"
+          type="button"
+        >
+          ⚡ Venda OR +1
+        </button>
+
+      </div>
+
+
+      <button class="btn btn-quiet full close-detail" value="close">
+        Fechar
+      </button>
+
+    </form>
+
+  </dialog>
+
+
+  <!-- RELATÓRIO -->
+  <dialog id="reportDialog" class="dialog report-dialog">
+
+    <section class="dialog-card">
+
+      <button
+        id="closeReportX"
+        class="dialog-close"
+        aria-label="Fechar"
+      >
+        ×
+      </button>
+
+
+      <div class="report-title">
+
+        <div>
+          <p class="eyebrow">ACOMPANHAMENTO</p>
+          <h2>Relatório de vendas</h2>
+        </div>
+
+        <span id="reportMonth" class="month-chip"></span>
+
+      </div>
+
+
+      <div class="table-wrap">
+
+        <table class="report-table">
+
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Tipo</th>
+              <th>Qtd.</th>
+              <th>Custo</th>
+              <th>Vendido</th>
+              <th>Lucro bruto</th>
+              <th>Taxas</th>
+              <th>Lucro líquido</th>
+            </tr>
+          </thead>
+
+          <tbody id="reportRows"></tbody>
+
+        </table>
+
+      </div>
+
+
+      <div id="reportEmpty" class="empty-state compact hidden">
+        Nenhuma venda registrada neste mês ainda.
+      </div>
+
+
+      <div class="report-totals">
+
+        <div>
+          <span>Unidades vendidas</span>
+          <strong id="reportUnits"></strong>
+        </div>
+
+        <div>
+          <span>Gasto pago em produto</span>
+          <strong id="reportCost" class="negative"></strong>
+        </div>
+
+        <div>
+          <span>Faturamento</span>
+          <strong id="reportRevenue"></strong>
+        </div>
+
+        <div>
+          <span>Lucro bruto</span>
+          <strong id="reportProfit" class="positive"></strong>
+        </div>
+
+        <div>
+          <span>Taxas de recarga</span>
+          <strong id="reportFees" class="negative"></strong>
+        </div>
+
+        <div>
+          <span>Lucro líquido</span>
+          <strong id="reportNetProfit" class="positive"></strong>
+        </div>
+
+      </div>
+
+
+      <div class="report-actions">
+
+        <button
+          id="resetMonthBtn"
+          class="btn btn-danger-outline"
+          type="button"
+        >
+          Zerar mês
+        </button>
+
+        <button
+          id="closeReportBtn"
+          class="btn btn-outline"
+          type="button"
+        >
+          Fechar
+        </button>
+
+      </div>
+
+    </section>
+
+  </dialog>
+
+
+  <!-- CONTROLE DE DEVOLUÇÃO (LAYOUT AMPLO) -->
+  <dialog id="returnsDialog" class="dialog returns-dialog">
+
+    <section class="dialog-card returns-dialog-card">
+
+      <button
+        id="closeReturnsX"
+        class="dialog-close"
+        type="button"
+        aria-label="Fechar"
+      >
+        ×
+      </button>
+
+
+      <div class="returns-header">
+        <div>
+          <p class="eyebrow">PÓS-VENDA E REEMBOLSO</p>
+          <h2 id="returnsTitle">Controle de devolução</h2>
+        </div>
+        <span id="returnsSummaryChip" class="month-chip">0 concluídas</span>
+      </div>
+
+
+      <form id="returnForm" class="return-form">
+
+        <div class="return-field return-field-full">
+          <label for="returnProductSearch">Nome do produto (pesquisar na lista)</label>
+          <div class="return-product-picker">
+            <input
+              id="returnProductSearch"
+              type="text"
+              placeholder="Digite o nome ou SKU do produto para buscar na lista…"
+              autocomplete="off"
+              required
+            >
+            <div id="returnProductDropdown" class="return-product-dropdown hidden" role="listbox"></div>
+          </div>
+          <div id="returnProductMeta" class="return-meta-bar">
+            Selecione um produto da lista para puxar automaticamente o custo e o lucro.
+          </div>
+        </div>
+
+        <div class="return-grid-2">
+          <div class="return-field">
+            <label for="returnOrderNumber">Número do pedido</label>
+            <input
+              id="returnOrderNumber"
+              type="text"
+              placeholder="Ex.: 241202ABC123"
+              style="border-color: var(--orange); font-weight: 700;"
+              required
+            >
+          </div>
+
+          <div class="return-field">
+            <label for="returnCustomerName">Nome da pessoa</label>
+            <input
+              id="returnCustomerName"
+              type="text"
+              placeholder="Nome completo do comprador"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="return-grid-3">
+          <div class="return-field">
+            <label for="returnBuyDate">Data da compra</label>
+            <input id="returnBuyDate" type="date" required>
+          </div>
+
+          <div class="return-field">
+            <label for="returnDate">Data da devolução</label>
+            <input id="returnDate" type="date">
+          </div>
+
+          <div class="return-field">
+            <label for="returnStatusSwitch">Status do processo</label>
+            <div class="return-status-box">
+              <strong id="returnStatusText" class="status-badge-text">Em andamento</strong>
+              <label class="switch-control" for="returnStatusSwitch" title="Alternar entre Em andamento e Concluído">
+                <input id="returnStatusSwitch" type="checkbox">
+                <span class="switch-slider"></span>
+                <span class="switch-caption">Concluído</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="return-form-actions">
+          <button
+            id="clearReturnFormBtn"
+            class="btn btn-quiet"
+            type="button"
+          >
+            Limpar campos
+          </button>
+
+          <button
+            id="saveReturnBtn"
+            class="btn btn-primary"
+            type="submit"
+          >
+            Salvar devolução
+          </button>
+        </div>
+
+      </form>
+
+
+      <div class="returns-list-wrap">
+
+        <div class="returns-list-header">
+          <div>
+            <strong>Devoluções registradas</strong>
+            <span class="muted"> — alterne a chave para Concluído para abater na gestão</span>
+          </div>
+          <span id="returnsCountBadge" class="month-chip">0 registros</span>
+        </div>
+
+        <div class="returns-table-wrap">
+          <table class="returns-table">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Pedido / Pessoa</th>
+                <th>Compra</th>
+                <th>Devolução</th>
+                <th>Impacto (Custo / Lucro)</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="returnsList"></tbody>
+          </table>
+
+          <p id="returnsEmpty" class="muted returns-empty hidden">
+            Nenhuma devolução registrada ainda.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="return-footer-actions">
+        <button
+          id="closeReturnsBtn"
+          class="btn btn-outline"
+          type="button"
+        >
+          Fechar
+        </button>
+      </div>
+
+    </section>
+
+  </dialog>
+
+
+  <div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+
+  <!-- BIBLIOTECAS E ARQUIVOS JAVASCRIPT -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+
+  <script src="supabase-config.js"></script>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
