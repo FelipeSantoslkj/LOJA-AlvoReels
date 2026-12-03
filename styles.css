@@ -11,7 +11,6 @@
   --orange-dark: #d97706;
   --blue: #2563eb;
   --blue-hover: #1d4ed8;
-  --blue-light: #93c5fd;
   --green: #16a34a;
   --green-hover: #15803d;
   --green-soft: rgba(22, 163, 74, 0.16);
@@ -180,7 +179,7 @@ textarea {
 }
 
 .btn-or-yellow:hover {
-  background: rgba(251, 191, 36, 0.26);
+  background: rgba(251, 191, 36, 0.28);
   color: #fde68a;
 }
 
@@ -333,17 +332,11 @@ textarea {
   color: var(--orange-light);
 }
 
-/* MODAL E CORES FORÇADAS PARA TEXTO CLARO */
-.modal-backdrop,
-[class*="modal"] {
-  color: var(--text);
-}
-
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.84);
+  background: rgba(0, 0, 0, 0.82);
   display: none;
   align-items: center;
   justify-content: center;
@@ -406,40 +399,6 @@ textarea {
   color: var(--text);
 }
 
-/* Garante legibilidade sobre fundo escuro sem sobrescrever semântica de cores */
-.modal-body h1,
-.modal-body h2,
-.modal-body h3,
-.modal-body h4,
-.modal-body p,
-.modal-body span,
-.modal-body strong,
-.modal-body b,
-.modal-body div,
-.modal-body label {
-  overflow-wrap: break-word;
-  word-break: break-word;
-}
-
-.modal-body .detail-label,
-.modal-body .modal-sku,
-.modal-body .photo-help-text,
-.modal-body small {
-  color: var(--muted);
-}
-
-.modal-body .btn-primary {
-  color: #111111;
-}
-
-.modal-body .btn-or-yellow {
-  color: var(--orange-light);
-}
-
-.modal-body .btn-danger-outline {
-  color: #fca5a5;
-}
-
 .modal-product-top {
   display: flex;
   flex-direction: column;
@@ -462,12 +421,31 @@ textarea {
   min-width: 0;
 }
 
-.modal-product-title {
+.modal-product-title,
+.modal-body h2,
+.modal-body h3,
+.modal-body h4,
+.dialog-card h2,
+.dialog-card h3 {
   margin: 0 0 6px 0;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.35;
   color: var(--text);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.modal-sku,
+.modal-body p,
+.modal-body small,
+.modal-body label,
+.dialog-card p,
+.dialog-card small,
+.dialog-card label {
+  color: var(--text);
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .modal-sku {
@@ -513,9 +491,12 @@ textarea {
   margin-bottom: 4px;
 }
 
-.detail-value {
+.detail-value,
+.detail-card strong,
+.detail-card span,
+.modal-body strong {
   display: block;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text);
   overflow-wrap: anywhere;
