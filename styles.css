@@ -794,6 +794,42 @@ dialog.dialog::backdrop {
   color: var(--text);
 }
 
+/* =============================================
+   CORES DOS QUADROS DE DETALHES DO PRODUTO
+   ============================================= */
+
+.detail-grid .field-price {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.detail-grid .field-price span,
+.detail-grid .field-price strong {
+  color: #f87171;
+}
+
+.detail-grid .field-profit {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+.detail-grid .field-profit span,
+.detail-grid .field-profit strong {
+  color: #4ade80;
+}
+
+.detail-grid .field-offer-price {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+.detail-grid .field-offer-price span,
+.detail-grid .field-offer-price strong {
+  color: var(--orange-light);
+}
+
+.detail-grid .field-offer-profit {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+.detail-grid .field-offer-profit span,
+.detail-grid .field-offer-profit strong {
+  color: #4ade80;
+}
+
 .fee-choice {
   background: var(--surface-2);
   border: 1px solid var(--border);
