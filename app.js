@@ -985,6 +985,7 @@ function summarizeRows(rows, monthValue = selectedMonthValue()) {
     const price = Number(sale.preco_venda) || 0;
     const profit = getSheetProfitForSale(sale);
     const fee = sale.taxa_armazem ? STORAGE_FEE * qty : 0;
+    const isOr = String(sale.tipo).toLowerCase() === 'or';
 
     summary.count += qty;
     summary.cost += cost * qty;
@@ -992,13 +993,25 @@ function summarizeRows(rows, monthValue = selectedMonthValue()) {
     summary.profit += profit;
     summary.fees += fee;
 
+    if (isOr) {
+      summary.orCount += qty;
+      summary.orProfit += profit - fee;
+    } else {
+      summary.normalCount += qty;
+      summary.normalProfit += profit - fee;
+    }
+
     return summary;
   }, {
     count: 0,
     cost: 0,
     revenue: 0,
     profit: 0,
-    fees: 0
+    fees: 0,
+    normalCount: 0,
+    orCount: 0,
+    normalProfit: 0,
+    orProfit: 0
   });
 
   const completedReturns = getCompletedReturnsForMonth(monthValue);
@@ -1096,15 +1109,34 @@ async function openReport() {
     });
 
     const summary = summarizeRows(rows, month);
+    const onlyNormalSold = summary.normalCount > 0 && summary.orCount === 0;
+    const orCard = $('reportOrCard');
+    const orLabel = $('reportOrLabel');
+    const netProfitEl = $('reportNetProfit');
 
     if ($('reportUnits')) $('reportUnits').textContent = summary.count;
     if ($('reportCost')) $('reportCost').textContent = money(summary.cost);
     if ($('reportRevenue')) $('reportRevenue').textContent = money(summary.revenue);
     if ($('reportProfit')) $('reportProfit').textContent = money(summary.profit);
     if ($('reportFees')) $('reportFees').textContent = money(summary.fees);
-    if ($('reportNetProfit')) {
-      $('reportNetProfit').textContent = money(summary.profit - summary.fees);
+
+    if (orCard) {
+      orCard.classList.toggle('hidden', onlyNormalSold);
     }
+
+    if (orLabel) {
+      orLabel.textContent = 'Venda OR';
+      orLabel.classList.add('or-highlight');
+    }
+
+    if (netProfitEl) {
+      const displayValue = onlyNormalSold
+        ? summary.normalProfit
+        : (summary.profit - summary.fees);
+      netProfitEl.textContent = money(displayValue);
+      netProfitEl.classList.add('or-highlight');
+    }
+
     if ($('reportMonth')) {
       $('reportMonth').textContent = monthLabel(month);
     }

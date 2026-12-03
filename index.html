@@ -169,7 +169,7 @@
       <div class="tools-actions-group">
         <button
           id="openReturnsBtn"
-          class="btn btn-outline"
+          class="btn btn-blue"
           type="button"
         >
           ↩ Devoluções
@@ -479,7 +479,7 @@
 
         <button
           id="soldOfferBtn"
-          class="btn btn-outline"
+          class="btn btn-or-yellow"
           type="button"
         >
           ⚡ Venda OR +1
@@ -554,34 +554,34 @@
 
       <div class="report-totals">
 
-        <div>
-          <span>Unidades vendidas</span>
-          <strong id="reportUnits"></strong>
+        <div class="report-total-card">
+          <span class="report-total-label">Unidades vendidas</span>
+          <strong id="reportUnits" class="report-total-value"></strong>
         </div>
 
-        <div>
-          <span>Gasto pago em produto</span>
-          <strong id="reportCost" class="negative"></strong>
+        <div class="report-total-card">
+          <span class="report-total-label">Faturamento</span>
+          <strong id="reportRevenue" class="report-total-value"></strong>
         </div>
 
-        <div>
-          <span>Faturamento</span>
-          <strong id="reportRevenue"></strong>
+        <div class="report-total-card">
+          <span class="report-total-label">Gasto pago em produto</span>
+          <strong id="reportCost" class="report-total-value negative"></strong>
         </div>
 
-        <div>
-          <span>Lucro bruto</span>
-          <strong id="reportProfit" class="positive"></strong>
+        <div class="report-total-card">
+          <span class="report-total-label">Lucro bruto</span>
+          <strong id="reportProfit" class="report-total-value positive"></strong>
         </div>
 
-        <div>
-          <span>Taxas de recarga</span>
-          <strong id="reportFees" class="negative"></strong>
+        <div class="report-total-card">
+          <span class="report-total-label">Taxas de recarga</span>
+          <strong id="reportFees" class="report-total-value negative"></strong>
         </div>
 
-        <div>
-          <span>Lucro líquido</span>
-          <strong id="reportNetProfit" class="positive"></strong>
+        <div id="reportOrCard" class="report-total-card">
+          <span id="reportOrLabel" class="report-total-label">Venda OR</span>
+          <strong id="reportNetProfit" class="report-total-value positive"></strong>
         </div>
 
       </div>
