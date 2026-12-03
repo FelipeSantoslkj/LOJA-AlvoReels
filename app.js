@@ -1113,7 +1113,7 @@ async function openReport() {
     if ($('reportUnits')) $('reportUnits').textContent = summary.count;
     if ($('reportCost')) $('reportCost').textContent = money(summary.cost);
     if ($('reportRevenue')) $('reportRevenue').textContent = money(summary.revenue);
-    if ($('reportProfit')) $('reportProfit').textContent = money(summary.profit);
+    if ($('reportProfit')) $('reportProfit').textContent = money(summary.profit - summary.fees);
     if ($('reportFees')) $('reportFees').textContent = money(summary.fees);
 
     if (orCard) {
