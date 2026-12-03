@@ -517,9 +517,6 @@ function parseCsv(csvText) {
   return rows;
 }
 
-// Colunas exatas da planilha (A=0 ... L=11):
-// B (1): Produto | C (2): SKU | D (3): Custo | F (5): Meu (%)
-// I (8): Taxa Shopee | J (9): Lucro | K (10): Preço | L (11): Oferta Relâmpago
 function mapSheetRows(csvText) {
   const rows = parseCsv(csvText);
 
@@ -556,7 +553,6 @@ function mapSheetRows(csvText) {
 
 // =============================================
 // SINCRONIZAÇÃO DOS PRODUTOS
-// Tabela: produtos
 // =============================================
 
 async function syncProductsToSupabase() {
@@ -1177,7 +1173,7 @@ async function resetSelectedMonth() {
 }
 
 // =============================================
-// CONTROLE DE DEVOLUÇÃO (SELETOR AMPLO E TABELA)
+// CONTROLE DE DEVOLUÇÃO
 // =============================================
 
 function findProductFromReturnInput(rawValue) {

@@ -57,6 +57,23 @@ textarea {
   display: none !important;
 }
 
+.brand-logo,
+.login-logo {
+  width: 48px;
+  height: 48px;
+  max-width: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.login-logo {
+  width: 72px;
+  height: 72px;
+  max-width: 72px;
+  margin: 0 auto 12px;
+}
+
 .app-header {
   position: sticky;
   top: 0;
@@ -330,6 +347,58 @@ textarea {
 .product-price {
   font-weight: 700;
   color: var(--orange-light);
+}
+
+/* DIALOGS / MODAIS NO CELULAR E DESKTOP */
+dialog.dialog {
+  width: min(560px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  max-height: 88vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+dialog.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.84);
+}
+
+dialog.dialog .dialog-card {
+  background: var(--surface);
+  color: var(--text);
+  padding: 16px;
+  border-radius: var(--radius);
+}
+
+dialog.dialog .detail-grid > div,
+dialog.dialog .product-photo-area,
+dialog.dialog .fee-choice {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+dialog.dialog .detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+dialog.dialog .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+dialog.dialog .report-table {
+  min-width: 540px;
 }
 
 .modal-backdrop {
