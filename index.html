@@ -24,6 +24,7 @@
         class="login-logo"
         src="assets/logo-alvoreels.webp"
         alt="AlvoReels"
+        decoding="async"
       >
 
       <p class="eyebrow">GESTÃO DA LOJA</p>
@@ -101,6 +102,7 @@
           src="assets/logo-alvoreels.webp"
           alt="AlvoReels"
           class="brand-logo"
+          decoding="async"
         >
 
         <div>
@@ -155,37 +157,41 @@
     <!-- FERRAMENTAS -->
     <section class="dashboard-tools">
 
-      <label for="dashboardMonth">Consultar mês:</label>
+      <div class="month-picker-group">
+        <label for="dashboardMonth">Consultar mês:</label>
 
-      <select
-        id="dashboardMonth"
-        aria-label="Consultar mês"
-      ></select>
+        <select
+          id="dashboardMonth"
+          aria-label="Consultar mês"
+        ></select>
+      </div>
 
-      <button
-        id="openReturnsBtn"
-        class="btn btn-outline"
-        type="button"
-      >
-        ↩ Devoluções
-      </button>
+      <div class="tools-actions-group">
+        <button
+          id="openReturnsBtn"
+          class="btn btn-outline"
+          type="button"
+        >
+          ↩ Devoluções
+        </button>
 
-      <a
-        class="btn btn-success armazem-btn"
-        href="https://app.seuarmazemdrop.com.br/login"
-        target="_blank"
-        rel="noopener"
-      >
-        Seu Armazém Drop ↗
-      </a>
+        <a
+          class="btn btn-success armazem-btn"
+          href="https://app.seuarmazemdrop.com.br/login"
+          target="_blank"
+          rel="noopener"
+        >
+          Seu Armazém Drop ↗
+        </a>
 
-      <button
-        id="openReportBtn"
-        class="btn btn-primary"
-        type="button"
-      >
-        ▤ Relatório mensal
-      </button>
+        <button
+          id="openReportBtn"
+          class="btn btn-primary"
+          type="button"
+        >
+          ▤ Relatório mensal
+        </button>
+      </div>
 
     </section>
 
@@ -338,6 +344,7 @@
             id="productPhotoPreview"
             class="product-photo-preview hidden"
             alt="Foto do produto"
+            decoding="async"
           >
 
           <span id="photoPlaceholder">Sem foto</span>

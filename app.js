@@ -269,7 +269,7 @@ function showPasswordReset(message = '') {
 
     view.innerHTML = `
       <section class="login-card">
-        <img class="login-logo" src="assets/logo-alvoreels.webp" alt="AlvoReels">
+        <img class="login-logo" src="assets/logo-alvoreels.webp" alt="AlvoReels" decoding="async">
         <p class="eyebrow">SEGURANÇA DA CONTA</p>
         <h1>Nova senha</h1>
         <p class="muted login-intro">Cadastre uma nova senha para acessar a Loja AlvoReels.</p>
@@ -759,7 +759,8 @@ function renderProducts() {
   $('productCount').textContent = products.length;
   $('loadingState').classList.add('hidden');
   $('emptyState').classList.toggle('hidden', filtered.length !== 0);
-  $('productGrid').innerHTML = '';
+
+  const fragment = document.createDocumentFragment();
 
   filtered.forEach((product, index) => {
     const button = document.createElement('button');
@@ -774,6 +775,8 @@ function renderProducts() {
       img.className = 'product-card-photo';
       img.src = product.foto;
       img.alt = product.name;
+      img.loading = 'lazy';
+      img.decoding = 'async';
       photoFrame.append(img);
     } else {
       const placeholder = document.createElement('span');
@@ -810,8 +813,10 @@ function renderProducts() {
 
     button.addEventListener('click', () => openProduct(product));
 
-    $('productGrid').append(button);
+    fragment.append(button);
   });
+
+  $('productGrid').replaceChildren(fragment);
 
   renderSummary();
 }
@@ -1318,7 +1323,6 @@ function renderReturnsList() {
 
     const tr = document.createElement('tr');
 
-    // Coluna 1: Produto
     const tdProd = document.createElement('td');
     tdProd.className = 'ret-prod-cell';
     tdProd.textContent = item.produto_nome || 'Produto';
@@ -1331,7 +1335,6 @@ function renderReturnsList() {
       tdProd.append(skuSmall);
     }
 
-    // Coluna 2: Pedido / Pessoa (Pedido em destaque)
     const tdPerson = document.createElement('td');
     tdPerson.className = 'ret-sub-cell';
 
@@ -1348,23 +1351,19 @@ function renderReturnsList() {
 
     tdPerson.append(orderStrong, personSmall);
 
-    // Coluna 3: Compra
     const tdBuy = document.createElement('td');
     tdBuy.style.whiteSpace = 'nowrap';
     tdBuy.textContent = formatIsoDateBr(item.data_compra);
 
-    // Coluna 4: Devolução
     const tdDev = document.createElement('td');
     tdDev.style.whiteSpace = 'nowrap';
     tdDev.textContent = item.data_devolucao ? formatIsoDateBr(item.data_devolucao) : 'Pendente';
 
-    // Coluna 5: Impacto
     const tdImpact = document.createElement('td');
     tdImpact.className = 'ret-sub-cell';
     tdImpact.style.whiteSpace = 'nowrap';
     tdImpact.innerHTML = `Custo: <strong class="negative">${money(item.custo_unitario)}</strong><small>Lucro: ${money(item.lucro_unitario)}</small>`;
 
-    // Coluna 6: Chave Status
     const tdStatus = document.createElement('td');
     tdStatus.style.whiteSpace = 'nowrap';
 
@@ -1386,7 +1385,6 @@ function renderReturnsList() {
     switchWrap.append(toggle, slider, cap);
     tdStatus.append(switchWrap);
 
-    // Coluna 7: Excluir
     const tdAction = document.createElement('td');
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
