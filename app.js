@@ -7,6 +7,9 @@
 const SHEET_CSV_URL =
   'https://docs.google.com/spreadsheets/d/1fUzFhyd4PdtQJ4jzg3aHvTvikfvkhgmWj-vOCXFzqVo/export?format=csv';
 
+const SHEET_WRITE_URL =
+  'https://script.google.com/macros/s/AKfycbw4ZD1NO5vU0lP19KlG1m-zxlN8I3wm2DoNo10_Enw3LY5UnfaV_ndpCxPF58s7h7mq/exec';
+
 const MAX_IMAGE_SIZE = 20 * 1024 * 1024;
 const MAX_IMAGE_SIDE = 1400;
 const STORAGE_FEE = 1;
@@ -825,6 +828,88 @@ async function removeProductPhoto() {
 
   applyPhotoToUi(null, 'Foto removida.');
   showToast('Foto removida.');
+}
+
+// =============================================
+// CADASTRAR NOVO PRODUTO NA PLANILHA
+// =============================================
+
+async function handleCreateProduct(event) {
+  event.preventDefault();
+
+  const name = $('newProdName')?.value.trim() || '';
+  const sku = $('newProdSku')?.value.trim() || '';
+  const costRaw = $('newProdCost')?.value.trim() || '';
+  const cost = parseMoney(costRaw);
+  const photoFile = $('newProdPhotoFile')?.files?.[0] || null;
+  const photoUrl = ($('newProdPhotoUrl')?.value || '').trim();
+  const status = $('newProdStatus');
+  const saveBtn = $('saveNewProductBtn');
+
+  if (!name || !sku) {
+    if (status) status.textContent = 'Preencha o nome e o SKU.';
+    return;
+  }
+
+  if (!SHEET_WRITE_URL || SHEET_WRITE_URL.includes('COLE_AQUI')) {
+    if (status) status.textContent = 'Configure a URL do Google Apps Script em SHEET_WRITE_URL no app.js.';
+    return;
+  }
+
+  if (saveBtn) saveBtn.disabled = true;
+  if (status) status.textContent = 'Enviando produto para a planilha...';
+
+  try {
+    // 1. Grava Nome, SKU e Custo na aba LANÇAR via Apps Script
+    const res = await fetch(SHEET_WRITE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ name, sku, cost })
+    });
+
+    const result = await res.json();
+    if (!result.ok) {
+      throw new Error(result.error || 'Erro ao gravar na planilha.');
+    }
+
+    // 2. Prepara a foto (se enviada por arquivo ou link)
+    let finalPhoto = null;
+    if (photoFile) {
+      const converted = await convertHeicIfNeeded(photoFile);
+      finalPhoto = await imageToJpeg(converted);
+    } else if (/^https?:\/\//i.test(photoUrl)) {
+      finalPhoto = photoUrl;
+    }
+
+    // 3. Recarrega os produtos da planilha para pegar os preços calculados pelas fórmulas
+    await loadProducts();
+
+    // 4. Se tiver foto, salva direto no Supabase no produto recém-criado
+    if (finalPhoto) {
+      const created = products.find(p => p.sku === sku || p.name === name);
+      if (created && created.dbId) {
+        const { error } = await supabaseClient
+          .from('produtos')
+          .update({ foto: finalPhoto })
+          .eq('id', created.dbId);
+
+        if (!error) {
+          created.foto = finalPhoto;
+          renderProducts();
+        }
+      }
+    }
+
+    $('newProductForm')?.reset();
+    closeDialog($('newProductDialog'));
+    showToast(`Produto "${name}" adicionado na linha ${result.row} da planilha!`);
+  } catch (error) {
+    console.error('Erro ao criar produto:', error);
+    if (status) status.textContent = error.message || 'Falha ao cadastrar produto.';
+    showToast('Erro ao cadastrar produto.');
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
 }
 
 // =============================================
@@ -1740,6 +1825,14 @@ bindEvent('logoutBtn', 'click', logout);
 bindEvent('searchInput', 'input', renderProducts);
 bindEvent('refreshBtn', 'click', loadProducts);
 
+bindEvent('openNewProductBtn', 'click', () => {
+  if ($('newProdStatus')) $('newProdStatus').textContent = '';
+  openDialog($('newProductDialog'));
+});
+bindEvent('closeNewProductX', 'click', () => closeDialog($('newProductDialog')));
+bindEvent('closeNewProductBtn', 'click', () => closeDialog($('newProductDialog')));
+bindEvent('newProductForm', 'submit', handleCreateProduct);
+
 bindEvent('csvInput', 'change', event => {
   importCsv(event.target.files[0]);
   event.target.value = '';
@@ -1821,7 +1914,7 @@ document.querySelectorAll('#productDialog .dialog-close, #productDialog .close-d
   });
 });
 
-['productDialog', 'reportDialog', 'returnsDialog'].forEach(dialogId => {
+['productDialog', 'reportDialog', 'returnsDialog', 'newProductDialog'].forEach(dialogId => {
   const dialog = $(dialogId);
   if (!dialog) return;
 

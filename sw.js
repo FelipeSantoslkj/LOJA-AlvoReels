@@ -1,4 +1,4 @@
-const CACHE = 'loja-alvoreels-v7';
+const CACHE = 'loja-alvoreels-v8';
 const FILES = [
   './',
   './index.html',

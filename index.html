@@ -239,13 +239,23 @@
           </p>
         </div>
 
-        <button
-          id="refreshBtn"
-          class="btn btn-outline"
-          type="button"
-        >
-          ↻ Atualizar planilha
-        </button>
+        <div class="tools-actions-group">
+          <button
+            id="openNewProductBtn"
+            class="btn btn-primary"
+            type="button"
+          >
+            + Novo produto
+          </button>
+
+          <button
+            id="refreshBtn"
+            class="btn btn-outline"
+            type="button"
+          >
+            ↻ Atualizar planilha
+          </button>
+        </div>
 
       </div>
 
@@ -841,6 +851,66 @@
 
     </section>
 
+  </dialog>
+
+
+  <!-- NOVO PRODUTO -->
+  <dialog id="newProductDialog" class="dialog">
+    <form id="newProductForm" class="dialog-card">
+      <button
+        id="closeNewProductX"
+        class="dialog-close"
+        type="button"
+        aria-label="Fechar"
+      >
+        ×
+      </button>
+
+      <p class="eyebrow">CADASTRAR NA PLANILHA</p>
+      <h2>Novo produto</h2>
+
+      <div class="return-field">
+        <label for="newProdName">Nome do produto</label>
+        <input id="newProdName" type="text" placeholder="Ex.: Garrafa Térmica 800ml" required>
+      </div>
+
+      <div class="return-grid-2">
+        <div class="return-field">
+          <label for="newProdSku">SKU</label>
+          <input id="newProdSku" type="text" placeholder="Ex.: SAD14250" required>
+        </div>
+
+        <div class="return-field">
+          <label for="newProdCost">Custo (R$)</label>
+          <input id="newProdCost" type="text" placeholder="Ex.: 12,50" required>
+        </div>
+      </div>
+
+      <div class="return-field">
+        <label for="newProdPhotoFile">Foto do produto (arquivo ou link direto)</label>
+        <input
+          id="newProdPhotoFile"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
+        >
+        <input
+          id="newProdPhotoUrl"
+          type="url"
+          placeholder="Ou cole o link direto da imagem (https://...)"
+        >
+      </div>
+
+      <div id="newProdStatus" class="photo-status" aria-live="polite"></div>
+
+      <div class="report-actions">
+        <button id="closeNewProductBtn" class="btn btn-quiet" type="button">
+          Cancelar
+        </button>
+        <button id="saveNewProductBtn" class="btn btn-primary" type="submit">
+          Salvar na planilha
+        </button>
+      </div>
+    </form>
   </dialog>
 
 
