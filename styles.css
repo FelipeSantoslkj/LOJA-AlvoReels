@@ -195,7 +195,7 @@ a {
   width: 56px;
   height: 56px;
   min-width: 56px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 14px;
   flex-shrink: 0;
   border: 1px solid rgba(245, 158, 11, 0.45);
@@ -1224,14 +1224,16 @@ td.negative {
 }
 
 /* =============================================
-   MARCA D'ÁGUA (BRASÃO CENTRAL EM 25%)
+   MARCA D'ÁGUA DISCRETA (BRASÃO CENTRAL 25%)
    ============================================= */
 
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: url("assets/logo-alvoreels.png") center / min(420px, 70vw) no-repeat;
+  background:
+    radial-gradient(circle at center, rgba(11, 11, 12, 0.72) 0%, rgba(11, 11, 12, 0.94) 68%),
+    url("assets/logo-alvoreels.png") center / min(340px, 55vw) no-repeat;
   opacity: 0.25;
   pointer-events: none;
   z-index: 0;
