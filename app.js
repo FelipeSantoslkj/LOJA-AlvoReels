@@ -831,8 +831,38 @@ async function removeProductPhoto() {
 }
 
 // =============================================
-// CADASTRAR NOVO PRODUTO NA PLANILHA
+// CADASTRAR E EXCLUIR PRODUTO
 // =============================================
+
+async function postSheetAction(payload) {
+  if (!SHEET_WRITE_URL || SHEET_WRITE_URL.includes('COLE_AQUI')) {
+    return { ok: true, skipped: true };
+  }
+
+  const res = await fetch(SHEET_WRITE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+
+  const rawText = await res.text();
+  if (!rawText) {
+    throw new Error('Resposta vazia do Google Apps Script.');
+  }
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    throw new Error('Resposta inválida do Google Apps Script.');
+  }
+
+  if (!res.ok || parsed.ok === false) {
+    throw new Error(parsed.error || `Falha na planilha (HTTP ${res.status}).`);
+  }
+
+  return parsed;
+}
 
 async function handleCreateProduct(event) {
   event.preventDefault();
@@ -860,19 +890,8 @@ async function handleCreateProduct(event) {
   if (status) status.textContent = 'Enviando produto para a planilha...';
 
   try {
-    // 1. Grava Nome, SKU e Custo na aba LANÇAR via Apps Script
-    const res = await fetch(SHEET_WRITE_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ name, sku, cost })
-    });
+    const result = await postSheetAction({ action: 'create', name, sku, cost });
 
-    const result = await res.json();
-    if (!result.ok) {
-      throw new Error(result.error || 'Erro ao gravar na planilha.');
-    }
-
-    // 2. Prepara a foto (se enviada por arquivo ou link)
     let finalPhoto = null;
     if (photoFile) {
       const converted = await convertHeicIfNeeded(photoFile);
@@ -881,10 +900,8 @@ async function handleCreateProduct(event) {
       finalPhoto = photoUrl;
     }
 
-    // 3. Recarrega os produtos da planilha para pegar os preços calculados pelas fórmulas
     await loadProducts();
 
-    // 4. Se tiver foto, salva direto no Supabase no produto recém-criado
     if (finalPhoto) {
       const created = products.find(p => p.sku === sku || p.name === name);
       if (created && created.dbId) {
@@ -909,6 +926,57 @@ async function handleCreateProduct(event) {
     showToast('Erro ao cadastrar produto.');
   } finally {
     if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
+async function handleDeleteProduct() {
+  if (!selectedProduct) return;
+
+  const product = selectedProduct;
+  const confirmMsg = `Tem certeza que deseja excluir "${product.name}" (SKU: ${product.sku}) da planilha e do Supabase?`;
+  if (!confirm(confirmMsg)) return;
+
+  const btn = $('deleteProductBtn');
+  if (btn) btn.disabled = true;
+
+  try {
+    await postSheetAction({
+      action: 'delete',
+      name: product.name,
+      sku: product.sku
+    });
+
+    if (product.dbId) {
+      const { error } = await supabaseClient
+        .from('produtos')
+        .delete()
+        .eq('id', product.dbId);
+
+      if (error) throw error;
+    } else if (product.name) {
+      const { error } = await supabaseClient
+        .from('produtos')
+        .delete()
+        .eq('nome', product.name);
+
+      if (error) throw error;
+    }
+
+    const key = product.sku || product.name;
+    if (Object.prototype.hasOwnProperty.call(customPercents, key)) {
+      delete customPercents[key];
+      saveCustomPercents();
+    }
+
+    closeDialog($('productDialog'));
+    selectedProduct = null;
+    await loadProducts();
+    showToast(`Produto "${product.name}" excluído com sucesso.`);
+  } catch (error) {
+    console.error('Erro ao excluir produto:', error);
+    showToast('Não foi possível excluir o produto: ' + error.message);
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -1832,6 +1900,7 @@ bindEvent('openNewProductBtn', 'click', () => {
 bindEvent('closeNewProductX', 'click', () => closeDialog($('newProductDialog')));
 bindEvent('closeNewProductBtn', 'click', () => closeDialog($('newProductDialog')));
 bindEvent('newProductForm', 'submit', handleCreateProduct);
+bindEvent('deleteProductBtn', 'click', handleDeleteProduct);
 
 bindEvent('csvInput', 'change', event => {
   importCsv(event.target.files[0]);

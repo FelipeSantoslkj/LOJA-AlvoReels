@@ -368,12 +368,12 @@
   <!-- DETALHES DO PRODUTO -->
   <dialog id="productDialog" class="dialog">
 
-    <form method="dialog" class="dialog-card product-dialog-card">
+    <div class="dialog-card product-dialog-card">
 
       <button
-        class="dialog-close"
+        class="dialog-close close-detail"
+        type="button"
         aria-label="Fechar"
-        value="close"
       >
         ×
       </button>
@@ -569,12 +569,19 @@
 
       </div>
 
+      <button
+        id="deleteProductBtn"
+        class="btn btn-danger-outline full"
+        type="button"
+      >
+        Excluir produto
+      </button>
 
-      <button class="btn btn-quiet full close-detail" value="close">
+      <button class="btn btn-quiet full close-detail" type="button">
         Fechar
       </button>
 
-    </form>
+    </div>
 
   </dialog>
 
@@ -587,6 +594,7 @@
       <button
         id="closeReportX"
         class="dialog-close"
+        type="button"
         aria-label="Fechar"
       >
         ×
