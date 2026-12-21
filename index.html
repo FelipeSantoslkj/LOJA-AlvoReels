@@ -279,6 +279,41 @@
       </div>
 
 
+      <div class="search-row global-percent-row">
+
+        <div class="search-wrap global-percent-wrap">
+          <span aria-hidden="true">%</span>
+
+          <input
+            id="globalPercentInput"
+            type="number"
+            step="0.1"
+            min="0"
+            max="100"
+            placeholder="% para todos (ex: 13)"
+            aria-label="Porcentagem global para todos os produtos"
+          >
+        </div>
+
+        <button
+          id="applyGlobalPercentBtn"
+          class="btn btn-outline"
+          type="button"
+        >
+          Aplicar % em todos
+        </button>
+
+        <button
+          id="resetGlobalPercentBtn"
+          class="btn btn-quiet"
+          type="button"
+        >
+          Restaurar % da planilha
+        </button>
+
+      </div>
+
+
       <div
         id="messageBox"
         class="message hidden"
@@ -392,6 +427,26 @@
         </div>
 
 
+        <div class="photo-url-row">
+
+          <input
+            id="productPhotoUrlInput"
+            type="url"
+            placeholder="Cole o link direto da imagem (apenas se estiver sem foto)"
+            aria-label="Link direto da imagem do produto"
+          >
+
+          <button
+            id="savePhotoUrlBtn"
+            class="btn btn-outline"
+            type="button"
+          >
+            Salvar link
+          </button>
+
+        </div>
+
+
         <div
           id="photoStatus"
           class="photo-status"
@@ -402,7 +457,7 @@
         <p class="photo-help">
           JPG, JPEG, PNG, WEBP, HEIC ou HEIF.
           Limite de 20 MB.
-          A imagem será otimizada automaticamente.
+          O link direto só é guardado se o produto ainda não tiver foto.
         </p>
 
       </div>
@@ -417,12 +472,29 @@
         </div>
 
         <div class="field-percent">
-          <span>Porcentagem</span>
-          <strong id="detailPercent"></strong>
+          <span>Porcentagem (%)</span>
+          <div class="percent-edit-row">
+            <input
+              id="detailPercentInput"
+              type="number"
+              step="0.1"
+              min="0"
+              max="100"
+              aria-label="Porcentagem deste produto"
+            >
+            <button
+              id="saveProductPercentBtn"
+              class="btn btn-outline btn-mini"
+              type="button"
+            >
+              Salvar
+            </button>
+          </div>
+          <strong id="detailPercent" class="hidden"></strong>
         </div>
 
-        <div class="field-price">
-          <span>Custo</span>
+        <div class="field-price field-shopee-launch">
+          <span>Lançamento Shopee</span>
           <strong id="detailPrice"></strong>
         </div>
 

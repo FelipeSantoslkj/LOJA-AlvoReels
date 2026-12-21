@@ -10,6 +10,7 @@ const SHEET_CSV_URL =
 const MAX_IMAGE_SIZE = 20 * 1024 * 1024;
 const MAX_IMAGE_SIDE = 1400;
 const STORAGE_FEE = 1;
+const PERCENT_STORAGE_KEY = 'alvoreels_custom_percents';
 
 const $ = id => document.getElementById(id);
 
@@ -29,6 +30,42 @@ let currentUser = null;
 let appVisible = false;
 let appLoadPromise = null;
 let passwordRecoveryActive = false;
+let customPercents = loadCustomPercents();
+
+function loadCustomPercents() {
+  try {
+    return JSON.parse(localStorage.getItem(PERCENT_STORAGE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveCustomPercents() {
+  localStorage.setItem(PERCENT_STORAGE_KEY, JSON.stringify(customPercents));
+}
+
+function parsePercent(value) {
+  const num = Number.parseFloat(String(value ?? '').replace('%', '').replace(',', '.').trim());
+  return Number.isFinite(num) ? num : 13;
+}
+
+function formatPercent(value) {
+  return `${Number(value).toFixed(1).replace('.', ',')}%`;
+}
+
+function getEffectivePercent(product) {
+  const key = product.sku || product.name;
+  if (Object.prototype.hasOwnProperty.call(customPercents, key)) {
+    return Number(customPercents[key]);
+  }
+  return parsePercent(product.percentage);
+}
+
+function getCalculatedNormalProfit(product) {
+  const normalPrice = parseMoney(product.price);
+  const pct = getEffectivePercent(product);
+  return Math.max(0, normalPrice * (pct / 100));
+}
 
 // =============================================
 // INICIALIZAÇÃO
@@ -679,6 +716,19 @@ async function convertHeicIfNeeded(file) {
   return Array.isArray(converted) ? converted[0] : converted;
 }
 
+function applyPhotoToUi(photoUrl, statusText) {
+  selectedProduct.foto = photoUrl || null;
+  const preview = $('productPhotoPreview');
+  if (preview) {
+    preview.src = photoUrl || '';
+    preview.classList.toggle('hidden', !photoUrl);
+  }
+  $('photoPlaceholder')?.classList.toggle('hidden', !!photoUrl);
+  $('removeProductPhotoBtn')?.classList.toggle('hidden', !photoUrl);
+  if ($('photoStatus')) $('photoStatus').textContent = statusText;
+  renderProducts();
+}
+
 async function saveProductPhoto(file) {
   if (!selectedProduct || !file) return;
 
@@ -701,19 +751,62 @@ async function saveProductPhoto(file) {
 
     if (error) throw error;
 
-    selectedProduct.foto = optimized;
-    $('productPhotoPreview').src = optimized;
-    $('productPhotoPreview').classList.remove('hidden');
-    $('photoPlaceholder')?.classList.add('hidden');
-    $('removeProductPhotoBtn').classList.remove('hidden');
-
-    status.textContent = 'Foto salva no Supabase.';
-    renderProducts();
+    applyPhotoToUi(optimized, 'Foto salva no Supabase.');
     showToast('Foto salva com sucesso.');
   } catch (error) {
     console.error(error);
     status.textContent = error.message || 'Não foi possível salvar a foto.';
     showToast('Erro ao salvar a foto.');
+  }
+}
+
+async function saveProductPhotoFromUrl() {
+  if (!selectedProduct) return;
+
+  const status = $('photoStatus');
+  const urlInput = $('productPhotoUrlInput');
+  const rawUrl = (urlInput?.value || '').trim();
+
+  if (selectedProduct.foto) {
+    const msg = 'Este produto já possui foto. A foto atual foi mantida.';
+    if (status) status.textContent = msg;
+    showToast(msg);
+    return;
+  }
+
+  if (!/^https?:\/\//i.test(rawUrl)) {
+    const msg = 'Cole um link direto válido começando por http:// ou https://.';
+    if (status) status.textContent = msg;
+    showToast(msg);
+    return;
+  }
+
+  if (!selectedProduct.dbId) {
+    showToast('Produto ainda não sincronizado com o Supabase.');
+    return;
+  }
+
+  const btn = $('savePhotoUrlBtn');
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = 'Guardando link da foto...';
+
+  try {
+    const { error } = await supabaseClient
+      .from('produtos')
+      .update({ foto: rawUrl })
+      .eq('id', selectedProduct.dbId);
+
+    if (error) throw error;
+
+    if (urlInput) urlInput.value = '';
+    applyPhotoToUi(rawUrl, 'Link da foto guardado no Supabase.');
+    showToast('Foto adicionada com sucesso.');
+  } catch (error) {
+    console.error(error);
+    if (status) status.textContent = error.message || 'Não foi possível guardar o link.';
+    showToast('Erro ao guardar o link da foto.');
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -730,14 +823,7 @@ async function removeProductPhoto() {
     return;
   }
 
-  selectedProduct.foto = null;
-  $('productPhotoPreview').src = '';
-  $('productPhotoPreview').classList.add('hidden');
-  $('photoPlaceholder')?.classList.remove('hidden');
-  $('removeProductPhotoBtn').classList.add('hidden');
-  $('photoStatus').textContent = 'Foto removida.';
-
-  renderProducts();
+  applyPhotoToUi(null, 'Foto removida.');
   showToast('Foto removida.');
 }
 
@@ -826,12 +912,12 @@ function getSheetProfitForSale(sale) {
   const qty = Number(sale.quantidade) || 1;
 
   if (sheetProduct) {
-    const sheetProfit = parseMoney(sheetProduct.profit);
+    const normalProfit = getCalculatedNormalProfit(sheetProduct);
     const isOr = String(sale.tipo).toLowerCase() === 'or';
     const discount = isOr
       ? Math.max(0, parseMoney(sheetProduct.price) - parseMoney(sheetProduct.offerRelampago))
       : 0;
-    return Math.max(0, (sheetProfit - discount) * qty);
+    return Math.max(0, (normalProfit - discount) * qty);
   }
 
   const cost = Number(sale.custo) || 0;
@@ -861,21 +947,28 @@ function openProduct(product) {
 
   const cost = parseMoney(product.cost);
   const normalPrice = parseMoney(product.price);
-  const normalProfit = parseMoney(product.profit);
+  const effectivePct = getEffectivePercent(product);
+  const normalProfit = getCalculatedNormalProfit(product);
   const offerPrice = parseMoney(product.offerRelampago);
   const offerProfit = Math.max(0, normalProfit - Math.max(0, normalPrice - offerPrice));
 
   setText('detailCost', money(cost));
-  setText('detailPercent', product.percentage || '—');
+  setText('detailPercent', formatPercent(effectivePct));
   setText('detailPrice', money(normalPrice));
   setText('detailProfit', money(normalProfit));
   setText('detailOffer', money(offerPrice));
   setText('detailOfferProfit', money(offerProfit));
 
+  const pctInput = $('detailPercentInput');
+  if (pctInput) pctInput.value = effectivePct.toFixed(1);
+
   const feeCheckbox = $('discountFeeCheckbox');
   if (feeCheckbox) feeCheckbox.checked = false;
 
-  setText('photoStatus', '');
+  const urlInput = $('productPhotoUrlInput');
+  if (urlInput) urlInput.value = '';
+
+  setText('photoStatus', product.foto ? 'Este produto já tem foto guardada.' : '');
 
   const photo = product.foto || '';
   const preview = $('productPhotoPreview');
@@ -1652,6 +1745,48 @@ bindEvent('csvInput', 'change', event => {
   event.target.value = '';
 });
 
+bindEvent('saveProductPercentBtn', 'click', () => {
+  if (!selectedProduct) return;
+  const raw = $('detailPercentInput')?.value;
+  const pct = Number.parseFloat(String(raw ?? '').replace(',', '.'));
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
+    showToast('Informe uma porcentagem válida entre 0 e 100.');
+    return;
+  }
+
+  const key = selectedProduct.sku || selectedProduct.name;
+  customPercents[key] = pct;
+  saveCustomPercents();
+  openProduct(selectedProduct);
+  renderSummary();
+  showToast(`Porcentagem de "${selectedProduct.name}" atualizada para ${formatPercent(pct)}.`);
+});
+
+bindEvent('applyGlobalPercentBtn', 'click', () => {
+  const raw = $('globalPercentInput')?.value;
+  const pct = Number.parseFloat(String(raw ?? '').replace(',', '.'));
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
+    showToast('Digite uma porcentagem válida entre 0 e 100.');
+    return;
+  }
+
+  products.forEach(p => {
+    const key = p.sku || p.name;
+    customPercents[key] = pct;
+  });
+  saveCustomPercents();
+  renderSummary();
+  showToast(`Porcentagem de todos os produtos alterada para ${formatPercent(pct)}.`);
+});
+
+bindEvent('resetGlobalPercentBtn', 'click', () => {
+  customPercents = {};
+  saveCustomPercents();
+  if ($('globalPercentInput')) $('globalPercentInput').value = '';
+  renderSummary();
+  showToast('Porcentagens restauradas para os valores originais da planilha.');
+});
+
 bindEvent('dashboardMonth', 'change', async () => {
   await loadSalesSummary();
 });
@@ -1706,6 +1841,7 @@ bindEvent('productPhotoInput', 'change', event => {
   event.target.value = '';
 });
 
+bindEvent('savePhotoUrlBtn', 'click', saveProductPhotoFromUrl);
 bindEvent('removeProductPhotoBtn', 'click', removeProductPhoto);
 
 window.addEventListener('beforeinstallprompt', event => {
