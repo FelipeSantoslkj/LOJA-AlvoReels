@@ -1222,3 +1222,23 @@ td.negative {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* =============================================
+   MARCA D'ÁGUA (BRASÃO CENTRAL EM 25%)
+   ============================================= */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("assets/logo-alvoreels.png") center / min(420px, 70vw) no-repeat;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.login-shell,
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
