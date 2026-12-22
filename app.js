@@ -1907,7 +1907,7 @@ bindEvent('csvInput', 'change', event => {
   event.target.value = '';
 });
 
-bindEvent('saveProductPercentBtn', 'click', () => {
+bindEvent('saveProductPercentBtn', 'click', async () => {
   if (!selectedProduct) return;
   const raw = $('detailPercentInput')?.value;
   const pct = Number.parseFloat(String(raw ?? '').replace(',', '.'));
@@ -1916,15 +1916,39 @@ bindEvent('saveProductPercentBtn', 'click', () => {
     return;
   }
 
-  const key = selectedProduct.sku || selectedProduct.name;
-  customPercents[key] = pct;
-  saveCustomPercents();
-  openProduct(selectedProduct);
-  renderSummary();
-  showToast(`Porcentagem de "${selectedProduct.name}" atualizada para ${formatPercent(pct)}.`);
+  const btn = $('saveProductPercentBtn');
+  if (btn) btn.disabled = true;
+
+  try {
+    await postSheetAction({
+      action: 'updatePercent',
+      all: false,
+      name: selectedProduct.name,
+      sku: selectedProduct.sku,
+      percentage: pct
+    });
+
+    const key = selectedProduct.sku || selectedProduct.name;
+    customPercents[key] = pct;
+    saveCustomPercents();
+
+    await loadProducts();
+    const updated = products.find(
+      p => (selectedProduct.sku && p.sku === selectedProduct.sku) || p.name === selectedProduct.name
+    );
+    if (updated) {
+      openProduct(updated);
+    }
+    showToast(`Porcentagem de "${selectedProduct.name}" atualizada na planilha para ${formatPercent(pct)}.`);
+  } catch (error) {
+    console.error('Erro ao atualizar porcentagem na planilha:', error);
+    showToast('Não foi possível atualizar na planilha: ' + error.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 });
 
-bindEvent('applyGlobalPercentBtn', 'click', () => {
+bindEvent('applyGlobalPercentBtn', 'click', async () => {
   const raw = $('globalPercentInput')?.value;
   const pct = Number.parseFloat(String(raw ?? '').replace(',', '.'));
   if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
@@ -1932,13 +1956,30 @@ bindEvent('applyGlobalPercentBtn', 'click', () => {
     return;
   }
 
-  products.forEach(p => {
-    const key = p.sku || p.name;
-    customPercents[key] = pct;
-  });
-  saveCustomPercents();
-  renderSummary();
-  showToast(`Porcentagem de todos os produtos alterada para ${formatPercent(pct)}.`);
+  const btn = $('applyGlobalPercentBtn');
+  if (btn) btn.disabled = true;
+
+  try {
+    await postSheetAction({
+      action: 'updatePercent',
+      all: true,
+      percentage: pct
+    });
+
+    products.forEach(p => {
+      const key = p.sku || p.name;
+      customPercents[key] = pct;
+    });
+    saveCustomPercents();
+
+    await loadProducts();
+    showToast(`Porcentagem de todos os produtos atualizada na planilha para ${formatPercent(pct)}.`);
+  } catch (error) {
+    console.error('Erro ao atualizar porcentagem global na planilha:', error);
+    showToast('Não foi possível atualizar todos na planilha: ' + error.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 });
 
 bindEvent('resetGlobalPercentBtn', 'click', () => {
